@@ -13,12 +13,9 @@ from smart_selects.utils import unicode_sorter, sort_results
 
 get_model = apps.get_model
 
+DEFAULT_JQUERY_URL = "https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"
 USE_DJANGO_JQUERY = getattr(settings, "USE_DJANGO_JQUERY", False)
-JQUERY_URL = getattr(
-    settings,
-    "JQUERY_URL",
-    "https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js",
-)
+JQUERY_URL = getattr(settings, "JQUERY_URL", True)
 
 URL_PREFIX = getattr(settings, "SMART_SELECTS_URL_PREFIX", "")
 
@@ -30,22 +27,28 @@ class JqueryMediaMixin:
         media = super(JqueryMediaMixin, self).media
 
         js = []
+        extra = "" if settings.DEBUG else ".min"
 
-        if JQUERY_URL:
+        if JQUERY_URL is False:
+            pass
+        elif JQUERY_URL is not True and JQUERY_URL:
             js.append(JQUERY_URL)
-        elif JQUERY_URL is not False:
-            vendor = "vendor/jquery/"
-            extra = "" if settings.DEBUG else ".min"
-
-            jquery_paths = [
-                "{}jquery{}.js".format(vendor, extra),
-                "jquery.init.js",
-            ]
-
-            if USE_DJANGO_JQUERY:
-                jquery_paths = ["admin/js/{}".format(path) for path in jquery_paths]
-
-            js.extend(jquery_paths)
+        elif USE_DJANGO_JQUERY:
+            js.extend(
+                [
+                    "admin/js/vendor/jquery/jquery{}.js".format(extra),
+                    "admin/js/jquery.init.js",
+                ]
+            )
+        elif JQUERY_URL is True:
+            js.append(DEFAULT_JQUERY_URL)
+        else:
+            js.extend(
+                [
+                    "vendor/jquery/jquery{}.js".format(extra),
+                    "jquery.init.js",
+                ]
+            )
 
         media += Media(js=js)
         return media
