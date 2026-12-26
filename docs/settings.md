@@ -1,10 +1,13 @@
 ## Settings
 
 `JQUERY_URL`
-:   jQuery 2.2.0 is loaded from Google's CDN if this is set to `True`. If you would prefer to
-    use a different version put the full URL here. Set `JQUERY_URL = False`
-    to disable loading jQuery altogether.
+:   Defaults to `True`, which loads jQuery 2.2.0 from Google's CDN. Put a full URL here to
+    load a different version, or set `JQUERY_URL = False` to disable loading jQuery
+    altogether. A falsy value other than `False` (for example `None` or `""`) loads the
+    jQuery files bundled with `smart_selects` unless `USE_DJANGO_JQUERY = True`.
 
 `USE_DJANGO_JQUERY`
-:   By default, `smart_selects` loads jQuery from Google's CDN. However, it can use jQuery from Django's
-    admin area. Set `USE_DJANGO_JQUERY = True` to enable this behaviour.
+:   Set to `True` to load jQuery from Django's admin static files. This is used when
+    `JQUERY_URL` is `True` (the default) or another falsy value; an explicit URL in
+    `JQUERY_URL` still takes precedence. Set `JQUERY_URL = False` to disable loading
+    jQuery altogether.
