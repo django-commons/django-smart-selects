@@ -1,4 +1,5 @@
 from django.apps import apps
+from django.forms import modelform_factory
 from django.test import TestCase, RequestFactory
 from django.urls import reverse
 from .models import Book, Country, Location, Student
@@ -7,6 +8,14 @@ from smart_selects.views import filterchain, filterchain_all, is_m2m
 
 class ModelTests(TestCase):
     fixtures = ["chained_select", "chained_m2m_select", "grouped_select", "user"]
+
+    def test_chained_field_empty_label(self):
+        form = modelform_factory(Location, fields=["continent", "country"])()
+        form.fields["country"].empty_label = "Select a country"
+        html = str(form["country"])
+        self.assertIn('data-empty_label="Select a country"', html)
+        self.assertIn(">Select a country</option>", html)
+        self.assertEqual(str(form["country"]), html)
 
     def test_reverse_relationship_manager(self):
         cr = Country.objects.get(name="Czech republic")

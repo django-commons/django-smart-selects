@@ -124,6 +124,7 @@ class ChainedSelect(JqueryMediaMixin, Select):
             auto_choose = "true"
         else:
             auto_choose = "false"
+        original_choices = self.choices
         if choices:
             iterator = iter(self.choices)
             if hasattr(iterator, "__next__"):
@@ -132,7 +133,10 @@ class ChainedSelect(JqueryMediaMixin, Select):
                 # Hacky way to getting the correct empty_label from the field instead of a hardcoded '--------'
                 empty_label = iterator.next()[1]
         else:
-            empty_label = "--------"
+            field = getattr(original_choices, "field", None)
+            empty_label = getattr(field, "empty_label", None)
+            if empty_label is None:
+                empty_label = "--------"
 
         final_choices = []
 
@@ -173,6 +177,7 @@ class ChainedSelect(JqueryMediaMixin, Select):
         else:
             output = super(ChainedSelect, self).render(name, value, final_attrs)
 
+        self.choices = original_choices
         return mark_safe(output)
 
     def _get_available_choices(self, queryset, value):
